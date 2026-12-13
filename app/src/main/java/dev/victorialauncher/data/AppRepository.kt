@@ -149,7 +149,7 @@ class AppRepository(
             // happens to be answering at this instant.
             .filterNot { privateSpace.conceals(it.key) }
             .distinctBy { it.key }
-            .sortedBy { it.label.lowercase() }
+            .sortedWith(byName { it.label })
             // After the own-package filter, which would otherwise drop it: the row is ours.
             .plus(privateSpaceRow(privateSpace))
     }

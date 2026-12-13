@@ -63,6 +63,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.Row as LayoutRow
 import dev.victorialauncher.VictoriaApp
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.byName
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.ui.settings.SliderRow
 import dev.victorialauncher.ui.theme.VictoriaTheme
@@ -335,7 +336,7 @@ class ClockWidgetConfigActivity : ComponentActivity() {
     private fun launchableApps(): List<AppInfo> = runCatching {
         (application as VictoriaApp).appRepository.queryAllApps()
             .filter { it.kind == EntryKind.APP }
-            .sortedBy { it.label.lowercase() }
+            .sortedWith(byName { it.label })
     }.getOrDefault(emptyList())
 
     private fun save(config: ClockWidgetConfig) {

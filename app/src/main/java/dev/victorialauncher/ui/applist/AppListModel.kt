@@ -3,6 +3,8 @@ package dev.victorialauncher.ui.applist
 
 import androidx.compose.runtime.Immutable
 import dev.victorialauncher.data.AppInfo
+import dev.victorialauncher.data.byName
+import dev.victorialauncher.data.thenByName
 import dev.victorialauncher.data.EntryKind
 import dev.victorialauncher.data.Folder
 import android.icu.text.Transliterator
@@ -321,10 +323,10 @@ fun buildAppListModel(
     }
 
     fun addFolders(list: List<AppListRow.FolderRow>) {
-        list.sortedBy { it.folder.name.lowercase() }.forEach { row ->
+        list.sortedWith(byName { it.folder.name }).forEach { row ->
             rows += row
             if (row.expanded) {
-                row.members.sortedBy { displayName(it).lowercase() }
+                row.members.sortedWith(byName { displayName(it) })
                     .forEach { rows += AppListRow.Entry(it, section = folderSection(row.folder.id)) }
             }
         }
@@ -352,10 +354,10 @@ fun buildAppListModel(
         byLetter[letter].orEmpty().sortedWith(
             if (byColor) {
                 // Within a slice too, so the colors run on smoothly from one to the next.
-                compareBy<AppInfo> { colorOf(it) }.thenBy { displayName(it).lowercase() }
+                compareBy<AppInfo> { colorOf(it) }.thenByName { displayName(it) }
             } else {
                 compareByDescending<AppInfo> { launchCounts[it.key] ?: 0 }
-                    .thenBy { displayName(it).lowercase() }
+                    .thenByName { displayName(it) }
             }
         ).forEach { rows += AppListRow.Entry(it) }
     }
@@ -381,7 +383,7 @@ fun buildAppListModel(
     val privateApps = if (privateSectionLabel == null) emptyList() else all.filter { it.privateProfile }
     if (privateApps.isNotEmpty()) rows += AppListRow.Header(privateSectionLabel!!)
     padlock.forEach { rows += AppListRow.Entry(it) }
-    privateApps.sortedBy { displayName(it).lowercase() }
+    privateApps.sortedWith(byName { displayName(it) })
         .forEach { rows += AppListRow.Entry(it, section = PRIVATE_SECTION) }
 
     return AppListModel(rows, letterIndex, tailStart)

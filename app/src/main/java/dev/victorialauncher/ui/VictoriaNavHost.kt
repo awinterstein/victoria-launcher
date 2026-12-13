@@ -53,6 +53,8 @@ import dev.victorialauncher.VictoriaApp
 import android.widget.Toast
 import androidx.compose.runtime.produceState
 import dev.victorialauncher.data.IconShape
+import dev.victorialauncher.data.byName
+import dev.victorialauncher.data.thenByName
 import dev.victorialauncher.data.AppFont
 import dev.victorialauncher.data.AppInfo
 import dev.victorialauncher.data.EntryKind
@@ -481,7 +483,7 @@ fun VictoriaNavHost(
         if (favoritesSource == FavoritesSource.FREQUENT) {
             // Kept apps first, then the count's worth of most used on top of them.
             val pinned = frequentPinned.mapNotNull { appsByKey[it] }
-                .sortedBy { it.label.lowercase() }
+                .sortedWith(byName { it.label })
                 .map { FavoriteEntry.App(it) }
             pinned + launchCounts.asSequence()
                 .filter { it.value > 0 }
@@ -491,7 +493,7 @@ fun VictoriaNavHost(
                 .mapNotNull { (key, count) -> appsByKey[key]?.let { it to count } }
                 .sortedWith(
                     compareByDescending<Pair<AppInfo, Int>> { it.second }
-                        .thenBy { it.first.label.lowercase() }
+                        .thenByName { it.first.label }
                 )
                 .take(frequentCount)
                 .map { FavoriteEntry.App(it.first) }

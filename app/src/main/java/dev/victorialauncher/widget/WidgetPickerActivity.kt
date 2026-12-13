@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.victorialauncher.VictoriaApp
+import dev.victorialauncher.data.byName
 import dev.victorialauncher.ui.theme.VictoriaTheme
 import dev.victorialauncher.R
 import androidx.compose.ui.res.stringResource
@@ -77,7 +78,7 @@ class WidgetPickerActivity : ComponentActivity() {
                                 widgets = widgets.sortedBy { it.loadLabel(packageManager) },
                             )
                         }
-                        .sortedBy { it.label.lowercase() }
+                        .sortedWith(byName { it.label })
                 }
 
                 Surface(modifier = Modifier.fillMaxSize()) {
