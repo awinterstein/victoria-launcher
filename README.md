@@ -15,9 +15,10 @@ so you can move between them without uninstalling.
 Once it is installed, pick Victoria Launcher under
 **Settings → Apps → Default apps → Home app**.
 
-Requires Android 7.1 (API 25) or newer. Two features are unavailable below Android 8.0, because
-the platform doesn't offer them there: pinning shortcuts from other apps, and text color that
-follows the wallpaper.
+Requires Android 7.1 (API 25) or newer. Text color that follows the wallpaper is unavailable below
+Android 8.1, because the platform doesn't offer it there. On Android 7.1, apps pin shortcuts
+the old way, by broadcast; Victoria asks before adding one, and keeps it itself rather than the
+system doing so.
 
 ## Getting started
 

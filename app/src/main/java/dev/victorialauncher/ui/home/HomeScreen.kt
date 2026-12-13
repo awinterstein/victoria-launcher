@@ -1600,7 +1600,7 @@ private fun FavoriteRow(
             }
             // Distinct from Remove below, which only takes it off the home screen: this hands
             // it back to the app that pinned it, and it leaves the launcher entirely.
-            if (app.kind == EntryKind.SHORTCUT) {
+            if (app.isPinnedShortcut) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_remove_shortcut)) },
                     leadingIcon = { Icon(Icons.Filled.LinkOff, contentDescription = null) },
@@ -2001,7 +2001,7 @@ private fun FolderRow(
                                 onClick = { memberMenuFor = null; onMemberAppInfo(member) },
                             )
                         }
-                        if (member.kind == EntryKind.SHORTCUT) {
+                        if (member.isPinnedShortcut) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_remove_shortcut)) },
                                 leadingIcon = { Icon(Icons.Filled.LinkOff, contentDescription = null) },

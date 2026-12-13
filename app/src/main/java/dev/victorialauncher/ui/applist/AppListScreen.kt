@@ -1797,7 +1797,7 @@ private fun AppRow(
             }
             // Hands the shortcut back to the app that pinned it, which is the only way one
             // ever leaves: nothing uninstalls a shortcut.
-            if (app.kind == EntryKind.SHORTCUT) {
+            if (app.isPinnedShortcut) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_remove_shortcut)) },
                     leadingIcon = { Icon(Icons.Filled.LinkOff, contentDescription = null) },

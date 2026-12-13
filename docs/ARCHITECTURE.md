@@ -14,6 +14,7 @@ data/
   AppRepository.kt              PackageManager queries, launch, app-info intents
   IconPackRepository.kt         icon-pack discovery, appfilter.xml parsing, icon lookup
   Prefs.kt                      DataStore<Preferences>: every setting, hidden apps, favorites
+  LegacyShortcut*.kt            shortcuts pinned by broadcast on Android 7.1: record, rules, file store
   Folder.kt                     folder model + JSON persistence + favorites token encoding
   HomePaddings.kt               per-block top/bottom spacing set in edit mode
 ui/
@@ -30,6 +31,7 @@ ui/
   common/…                      shared dialogs, icon picker, touch-position modifier
   settings/…                    settings screen and the three picker screens
   theme/                        Material theme, font mapping, wallpaper-aware text color
+shortcut/                       pin confirmation (8.0+) and the INSTALL_SHORTCUT receiver + dialog (7.1)
 media/                          notification-listener service + Now Playing card
 service/                        haptics, status-bar fader, accessibility service, system UI
 widget/                         AppWidgetHost, widget slot, widget picker

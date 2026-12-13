@@ -15,6 +15,9 @@ package dev.victorialauncher.data
 object EntryKeys {
     const val SHORTCUT_PREFIX = "shortcut:"
 
+    /** A shortcut an Android 7.1 app sent as a broadcast, kept by this launcher itself. */
+    const val LEGACY_PREFIX = "legacy:"
+
     /** The one search entry. The suffix leaves room for more than one later. */
     const val SEARCH = "search:default"
 
@@ -60,6 +63,10 @@ object EntryKeys {
 
     fun shortcut(packageName: String, shortcutId: String, userSerial: Long = 0L): String =
         app("$SHORTCUT_PREFIX$packageName/$shortcutId", userSerial)
+
+    fun legacy(id: String): String = LEGACY_PREFIX + id
+
+    fun isLegacy(key: String): Boolean = key.startsWith(LEGACY_PREFIX)
 
     fun isShortcut(key: String): Boolean = key.startsWith(SHORTCUT_PREFIX)
 

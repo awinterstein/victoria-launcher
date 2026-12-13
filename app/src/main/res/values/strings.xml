@@ -436,6 +436,7 @@
     <string name="shortcut_pin_title">Add to home screen?</string>
     <string name="shortcut_pin_from">From %1$s</string>
     <string name="shortcut_pin_add">Add</string>
+    <string name="shortcut_legacy_opens">Opens %1$s</string>
     <string name="shortcut_pin_failed">Couldn\'t confirm the shortcut was pinned</string>
     <string name="shortcut_unpin_failed">Couldn\'t remove the shortcut</string>
 

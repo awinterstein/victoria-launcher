@@ -4,6 +4,7 @@ package dev.victorialauncher.data
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
@@ -44,6 +45,9 @@ class AppRepository(
 ) {
 
     private val pm: PackageManager get() = context.packageManager
+
+    /** What apps below Android 8.0 pinned by broadcast; see [LegacyShortcut]. */
+    private val legacyShortcuts = LegacyShortcutStore(context)
     private val launcherApps: LauncherApps
         get() = context.getSystemService(LauncherApps::class.java)
     private val userManager: UserManager
@@ -141,6 +145,7 @@ class AppRepository(
             // shortcut, and one we published ourselves is started through LauncherApps like
             // any other.
             .plus(queryPinnedShortcuts())
+            .plus(queryLegacyShortcuts())
             // Belt as well as braces, and after the shortcuts so that it covers them too. The
             // profiles above are read one call at a time, so the lock can be granted between
             // the state this list was asked for and the quiet mode read here — and it is
@@ -445,6 +450,61 @@ class AppRepository(
         }
 
     /**
+     * Every shortcut an older app pinned by broadcast, as an ordinary row.
+     *
+     * One whose package has been uninstalled is dropped here, together with whatever is stored
+     * under its key: nothing else tells this launcher it has gone, and a favorite that opens
+     * nothing would just sit there.
+     */
+    private fun queryLegacyShortcuts(): List<AppInfo> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return emptyList()
+        val gone = legacyShortcuts.removeWhere { shortcut ->
+            runCatching { pm.getApplicationInfo(shortcut.packageName, 0) }.isFailure
+        }
+        gone.forEach { id -> scope.launch { prefs.forgetEntry(EntryKeys.legacy(id)) } }
+        return legacyShortcuts.all().map {
+            AppInfo(
+                componentName = ComponentName(it.packageName, ""),
+                label = it.label,
+                kind = EntryKind.LEGACY_SHORTCUT,
+                shortcutId = it.id,
+            )
+        }
+    }
+
+    /**
+     * Keeps a shortcut an app asked to pin and joins it to the favorites, once the person has
+     * said yes. [uri] and [packageName] were checked by the receiver before it asked.
+     * Returns false if the limit is reached.
+     */
+    fun addLegacyShortcut(label: String, uri: String, packageName: String, icon: Bitmap?): Boolean {
+        val shortcut = legacyShortcuts.add(label, uri, packageName, icon) ?: return false
+        scope.launch {
+            prefs.addFavorite(EntryKeys.legacy(shortcut.id))
+            noteShortcutsChanged()
+        }
+        return true
+    }
+
+    private fun launchLegacy(app: AppInfo): Boolean {
+        val shortcut = legacyShortcuts.all().firstOrNull { it.id == app.shortcutId } ?: return false
+        val started = runCatching {
+            // Only the flag a task needs. Whatever else the sender put on it was dropped when it
+            // was stored, so this is the Intent as plainly as it can be started.
+            context.startActivity(
+                Intent.parseUri(shortcut.uri, Intent.URI_INTENT_SCHEME).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        }.getOrDefault(false)
+        if (started) {
+            scope.launch { prefs.incrementLaunchCount(app.key) }
+        } else {
+            Toast.makeText(context, R.string.shortcut_unavailable, Toast.LENGTH_SHORT).show()
+        }
+        return started
+    }
+
+    /**
      * The shortcuts an app publishes about itself — what a long press on it offers.
      *
      * Both the ones declared in its manifest and the ones it adds as it runs, ordered the way
@@ -542,6 +602,13 @@ class AppRepository(
      * only clutter nothing can reach.
      */
     fun unpin(app: AppInfo) {
+        if (app.kind == EntryKind.LEGACY_SHORTCUT) {
+            // Nothing in the system to hand back: it was only ever kept here.
+            app.shortcutId?.let { legacyShortcuts.remove(it) }
+            scope.launch { prefs.forgetEntry(app.key) }
+            noteShortcutsChanged()
+            return
+        }
         if (app.kind != EntryKind.SHORTCUT) return
         val id = app.shortcutId ?: return
         val removed = EntryKeys.ShortcutRef(app.packageName, id, app.userSerial)
@@ -630,6 +697,14 @@ class AppRepository(
         // A shortcut's own picture, badged with the app that published it. Falling through
         // means it has none of its own, and the publisher's app icon below is the answer.
         if (app.kind == EntryKind.SHORTCUT) shortcutIcon(app)?.let { return it }
+        // Its own picture if the sender gave one; otherwise the app it opens, below.
+        if (app.kind == EntryKind.LEGACY_SHORTCUT) {
+            app.shortcutId?.let { legacyShortcuts.icon(it) }
+                ?.let { return android.graphics.drawable.BitmapDrawable(context.resources, it) }
+            // It has no activity of its own to ask, only the package it opens.
+            return runCatching { pm.getApplicationIcon(app.componentName.packageName) }
+                .getOrDefault(pm.defaultActivityIcon)
+        }
         val user = app.user
         if (user != null) {
             val activity = runCatching {
@@ -701,6 +776,7 @@ class AppRepository(
      */
     fun launch(app: AppInfo): Boolean {
         if (app.kind == EntryKind.SHORTCUT) return launchShortcut(app)
+        if (app.kind == EntryKind.LEGACY_SHORTCUT) return launchLegacy(app)
         // Only an app has an activity to start. The private space row is opened by the screen
         // that knows what it is, and arriving here means it was routed wrongly — which must not
         // launch anything and must not be counted as a launch.

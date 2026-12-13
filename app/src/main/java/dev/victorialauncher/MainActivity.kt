@@ -2,6 +2,7 @@
 package dev.victorialauncher
 
 import android.content.Intent
+import dev.victorialauncher.shortcut.LegacyPinRequests
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
@@ -261,6 +262,13 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         // Pressing HOME re-delivers the intent to us; treat it as "go back to the home screen".
         homeIntentTick++
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // An app that pinned a shortcut the Android 7.1 way sends the person here straight
+        // afterwards, over the question it just raised; bring it back to the front.
+        LegacyPinRequests.showIfPending(this)
     }
 
     override fun onStart() {

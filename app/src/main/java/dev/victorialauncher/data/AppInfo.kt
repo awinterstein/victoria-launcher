@@ -16,6 +16,12 @@ enum class EntryKind {
     /** A shortcut another app asked to have pinned, such as a browser's bookmark. */
     SHORTCUT,
 
+    /**
+     * A shortcut an app sent before Android 8.0, which has no system object behind it: this
+     * launcher keeps the Intent, name and picture itself. Only ever present below 8.0.
+     */
+    LEGACY_SHORTCUT,
+
     /** The entry that asks for a query and hands it to a search engine. */
     SEARCH,
 
@@ -37,7 +43,7 @@ data class AppInfo(
     /** The profile's serial. Zero is the main profile, which is what every old key assumed. */
     val userSerial: Long = 0L,
     val kind: EntryKind = EntryKind.APP,
-    /** The publisher's id for a pinned shortcut. Null for every other kind. */
+    /** The publisher's id for a pinned shortcut, or the id this launcher gave a legacy one. Null otherwise. */
     val shortcutId: String? = null,
     /** A shortcut its publisher has switched off: still listed, shown dimmed, never started. */
     val disabled: Boolean = false,
@@ -79,9 +85,14 @@ data class AppInfo(
         EntryKind.APP -> EntryKeys.app(componentName.flattenToString(), userSerial)
         EntryKind.SHORTCUT ->
             EntryKeys.shortcut(componentName.packageName, shortcutId.orEmpty(), userSerial)
+        EntryKind.LEGACY_SHORTCUT -> EntryKeys.legacy(shortcutId.orEmpty())
         EntryKind.SEARCH -> EntryKeys.SEARCH
         EntryKind.PRIVATE_SPACE -> EntryKeys.PRIVATE_SPACE
     }
 
     val packageName: String get() = componentName.packageName
+
+    /** Whether this row is a pinned shortcut of either sort, which is taken off by unpinning. */
+    val isPinnedShortcut: Boolean
+        get() = kind == EntryKind.SHORTCUT || kind == EntryKind.LEGACY_SHORTCUT
 }

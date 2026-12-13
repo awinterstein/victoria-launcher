@@ -80,6 +80,28 @@
             </intent-filter>
         </activity>
 
+        <!-- How an Android 7.1 or older app pins a shortcut: a broadcast to the home app. The
+             system never sends it from 8.0, which has its own request above. Reachable by any
+             app, so it takes nothing on trust and only ever asks LegacyPinActivity, below, a
+             question. Not guarded by the launcher permission that senders ask for: that name
+             is the phone's own launcher's to declare, so whether it is declared at all, and by
+             whom, is not something this app can rely on to let a broadcast through. -->
+        <receiver
+            android:name=".shortcut.InstallShortcutReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.launcher.action.INSTALL_SHORTCUT" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".shortcut.LegacyPinActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.VictoriaLauncher.PinShortcut" />
+
         <service
             android:name=".service.VictoriaAccessibilityService"
             android:exported="true"
