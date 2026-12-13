@@ -1,7 +1,7 @@
 # Architecture
 
 Victoria Launcher is a single-module Android home-screen launcher: Kotlin, Jetpack
-Compose, `minSdk 26`, `compileSdk`/`targetSdk 35`. No network permission, no
+Compose, `minSdk 25`, `compileSdk`/`targetSdk 35`. No network permission, no
 analytics, no ads, no accounts.
 
 ## Package layout (`dev.victorialauncher`)

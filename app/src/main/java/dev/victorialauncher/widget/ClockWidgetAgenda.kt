@@ -212,7 +212,7 @@ object ClockWidgetAgenda {
             daysAway < 7L ->
                 eventDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
             else -> DateFormat.getDateFormat(context).format(
-                Date.from(eventDate.atStartOfDay(ZoneId.systemDefault()).toInstant()),
+                Date(eventDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()),
             )
         }
     }

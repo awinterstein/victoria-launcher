@@ -38,8 +38,11 @@ fun renderIcon(
     themedBackground: Int,
     themedForeground: Int,
 ): Bitmap {
+    // AdaptiveIconDrawable is Android 8.0+. Below that the class does not exist at all, and even a
+    // safe cast to it throws, so older icons go straight down the plain-bitmap path below.
+    // Returned early, not just guarded at the cast, so everything below is known to be 8.0+.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return drawable.toSquareBitmap(px)
     val adaptive = drawable as? AdaptiveIconDrawable
-
 
     val mono = if (themed && adaptive != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         adaptive.monochrome?.mutate()

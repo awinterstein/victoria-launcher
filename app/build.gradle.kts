@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.victorialauncher"
-        minSdk = 26
+        minSdk = 25
         targetSdk = 35
         versionCode = 170
         versionName = "0.99.0"
@@ -61,6 +61,8 @@ android {
     }
 
     compileOptions {
+        // java.time (the clock widget's agenda) is Android 8.0+; desugaring backports it to 7.1.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -93,6 +95,8 @@ android {
 }
 
 dependencies {
+    // Backports java.time for API 25; see isCoreLibraryDesugaringEnabled above.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.activity:activity-compose:1.9.2")

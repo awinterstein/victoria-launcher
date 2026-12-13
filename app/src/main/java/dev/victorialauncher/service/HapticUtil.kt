@@ -39,6 +39,16 @@ object HapticUtil {
             context.getSystemService(Vibrator::class.java)
         }
         if (vibrator == null || !vibrator.hasVibrator()) return@runCatching false
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            // No VibrationEffect before 8.0: a plain timed buzz, still filed as media so it gets
+            // past the touch-feedback setting the same way the newer path does.
+            val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(TICK_MS, audio)
+            return@runCatching true
+        }
+
         val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
         } else {

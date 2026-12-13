@@ -4,11 +4,13 @@ package dev.victorialauncher.shortcut
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserManager
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
+import androidx.annotation.RequiresApi
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -68,6 +70,13 @@ class PinShortcutActivity : ComponentActivity() {
         window.decorView.filterTouchesWhenObscured = true
 
         accepted = savedInstanceState?.getBoolean(STATE_ACCEPTED) == true
+
+        // Pin requests are Android 8.0+. The system never sends this intent on 7.1, so this only
+        // closes the screen if one is sent by hand, and tells lint what is safe below.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            finish()
+            return
+        }
 
         val launcherApps = getSystemService(LauncherApps::class.java)
         // The request travels as an extra, so an intent sent by hand on this action — empty,
@@ -150,6 +159,8 @@ class PinShortcutActivity : ComponentActivity() {
      * otherwise be able to cancel the wait and lose the write even though the system had
      * already pinned the shortcut.
      */
+    // Pin requests are 8.0+; onCreate has already turned everything older away.
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun accept(request: LauncherApps.PinItemRequest, shortcut: ShortcutInfo) {
         if (accepted) return
         accepted = true
